@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>FlatTrack · Búsqueda de piso</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🏠 Flat<span>Track</span></div>
+  <div class="stats" id="stats"></div>
+  <div class="actions">
+    <span class="ro-badge" id="roBadge" hidden title="Sin token de GitHub: puedes ver los pisos pero no modificarlos">Solo lectura</span>
+    <button id="btnAdd" class="primary write">＋ Añadir pisos</button>
+    <button id="btnRefreshAll" class="write" title="Vuelve a leer todos los anuncios con GitHub Actions">↻ Actualizar todos</button>
+    <button id="btnSettings" title="Conexión con GitHub">⚙</button>
+    <div class="menu">
+      <button id="btnMore">⋯</button>
+      <div class="menu-list" id="moreMenu" hidden>
+        <button id="btnExport">Exportar JSON (copia de seguridad)</button>
+        <button id="btnCsv">Exportar CSV</button>
+        <label class="as-button write">Importar JSON<input type="file" id="fileImport" accept="application/json" hidden></label>
+        <button id="btnGeocode" class="write">Recalcular ubicaciones aproximadas</button>
+        <button id="btnManual" class="write">Añadir piso a mano (sin enlace legible)</button>
+        <a class="as-button" id="lnkActions" target="_blank" rel="noopener">Ver ejecuciones en GitHub Actions ↗</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="addbox" id="addBox" hidden>
+  <textarea id="addUrls" rows="3" placeholder="Pega uno o varios enlaces de anuncios (uno por línea): idealista, Fotocasa, Habitaclia, pisos.com, Milanuncios, Spotahome, HousingAnywhere, Uniplaces, Badi, Altamira…"></textarea>
+  <div class="addbox-foot">
+    <span class="hint">GitHub Actions abre cada anuncio con un navegador sin interfaz y extrae los datos (1-2 minutos). Después revisas cada uno aquí antes de guardarlo. Si una web lo bloquea (idealista suele hacerlo), la revisión se abre para que completes los datos a mano.</span>
+    <button id="btnAddGo" class="primary">Añadir</button>
+  </div>
+</section>
+
+<div class="status" id="status" hidden></div>
+
+<section class="filters">
+  <input id="fText" type="search" placeholder="Buscar por zona, calle, texto…">
+  <select id="fType"><option value="">Todos los tipos</option><option value="alquiler">Alquiler</option><option value="compra">Compra</option><option value="habitación">Habitación</option></select>
+  <select id="fSource"><option value="">Todas las plataformas</option></select>
+  <select id="fEstado"><option value="">Todos los estados</option></select>
+  <label class="chk"><input type="checkbox" id="fHide" checked> Ocultar descartados</label>
+  <label class="fmax chk">Máx. <input id="fMax" type="number" step="50" placeholder="€"></label>
+  <select id="fSort">
+    <option value="order">Orden de alta</option>
+    <option value="price">Precio ↑</option>
+    <option value="-price">Precio ↓</option>
+    <option value="ppm2">€/m² ↑</option>
+    <option value="-m2">m² ↓</option>
+    <option value="estado">Estado</option>
+  </select>
+  <div class="view">
+    <button data-view="split" class="on" title="Tarjetas + mapa">▦▢</button>
+    <button data-view="cards" title="Solo tarjetas">▦</button>
+    <button data-view="map" title="Solo mapa">▢</button>
+  </div>
+</section>
+
+<main class="layout split" id="layout">
+  <section class="cards" id="cards"></section>
+  <aside class="mapwrap"><div id="map"></div><div class="legend" id="legend"></div></aside>
+</main>
+
+<template id="tplCard">
+  <article class="card">
+    <div class="photo"><img alt="" loading="lazy"><span class="badge src"></span><span class="badge type"></span><span class="badge geo" title="Ubicación aproximada">≈ ubicación</span></div>
+    <div class="body">
+      <div class="row1">
+        <div class="price"></div>
+        <select class="estado"></select>
+      </div>
+      <h3 class="title"><a target="_blank" rel="noopener"></a></h3>
+      <div class="zona"></div>
+      <div class="specs"></div>
+      <div class="avisos"></div>
+      <dl class="fields"></dl>
+      <div class="user">
+        <label class="u-msg"><input type="checkbox" class="mensaje-chk"> Mensaje enviado <input type="date" class="mensaje-date"></label>
+        <label class="u-visit">Visita <input type="datetime-local" class="visita"></label>
+        <textarea class="comentarios" rows="2" placeholder="Comentarios…"></textarea>
+      </div>
+      <details class="desc"><summary>Descripción del anuncio</summary><div class="desc-text"></div></details>
+      <div class="foot">
+        <span class="meta"></span>
+        <span class="btns">
+          <button class="b-map" title="Ver en el mapa">📍</button>
+          <button class="b-refresh" title="Volver a leer el anuncio">↻</button>
+          <button class="b-del" title="Eliminar">🗑</button>
+        </span>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="tiles.js"></script>
+<div class="modal-bg" id="modalBg" hidden><div class="modal" id="modal"></div></div>
+<div class="modal-bg" id="settingsBg" hidden>
+  <div class="modal settings">
+    <h2>Conexión con GitHub</h2>
+    <p class="muted">Para añadir y editar pisos, la web guarda los datos en <code>data/</code> de tu repositorio y lanza el workflow «Leer anuncios». Necesita un <b>token fine-grained</b> limitado a este repositorio con permisos <b>Contents: Read and write</b> y <b>Actions: Read and write</b>. Se guarda solo en este navegador.</p>
+    <div class="rv-grid">
+      <label class="rv-f" style="grid-column:span 2"><span>Usuario u organización</span><input id="cfgOwner" placeholder="tu-usuario"></label>
+      <label class="rv-f" style="grid-column:span 2"><span>Repositorio</span><input id="cfgRepo" placeholder="flattrack"></label>
+      <label class="rv-f" style="grid-column:span 2"><span>Rama</span><input id="cfgBranch" placeholder="main"></label>
+      <label class="rv-f" style="grid-column:span 6"><span>Token</span><input id="cfgToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    </div>
+    <div class="cfg-msg" id="cfgMsg"></div>
+    <div class="rv-actions">
+      <button id="cfgForget" type="button">Olvidar token</button>
+      <span class="rv-hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crear token ↗</a></span>
+      <button id="cfgClose" type="button">Cerrar</button>
+      <button id="cfgSave" class="primary" type="button">Probar y guardar</button>
+    </div>
+  </div>
+</div>
+<script src="core.js"></script>
+<script src="store.js"></script>
+<script src="review.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

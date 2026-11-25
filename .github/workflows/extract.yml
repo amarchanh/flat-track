@@ -1,0 +1,79 @@
+name: Leer anuncios
+
+# Lo lanza la web (botón «＋ Añadir pisos» / «↻») con la API de GitHub, o tú a mano desde la pestaña Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Enlaces de los anuncios (separados por espacios o saltos de línea). Escribe * para todos los pisos guardados."
+        required: true
+        type: string
+      mode:
+        description: "review = a la cola de revisión de la web · refresh = actualizar los pisos ya guardados"
+        required: false
+        default: review
+        type: choice
+        options: [review, refresh]
+  schedule:
+    # Actualización automática de todos los pisos (lunes y jueves, 07:17 UTC). Bórralo si no lo quieres.
+    - cron: "17 7 * * 1,4"
+
+permissions:
+  contents: write
+  actions: write
+
+# Un solo proceso escribiendo en data/ a la vez.
+concurrency:
+  group: flattrack-data
+  cancel-in-progress: false
+
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'refresh' || inputs.mode || 'review' }}
+      FT_URLS: ${{ github.event_name == 'schedule' && '*' || inputs.urls }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias y Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Leer anuncios
+        run: |
+          if [ "$FT_URLS" = "*" ]; then
+            node scraper/extract.js --out "$RUNNER_TEMP/results.json" --all
+          else
+            node scraper/extract.js --out "$RUNNER_TEMP/results.json"
+          fi
+
+      - name: Guardar en data/ (con reintentos si la web ha escrito a la vez)
+        run: |
+          git config user.name "flattrack[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch --quiet origin "$GITHUB_REF_NAME"
+            git reset --quiet --hard "origin/$GITHUB_REF_NAME"
+            node scraper/apply.js --mode "$MODE" "$RUNNER_TEMP/results.json"
+            git add data
+            if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+            git commit --quiet -m "FlatTrack: $([ "$MODE" = refresh ] && echo 'actualizar pisos' || echo 'anuncios leídos para revisar')"
+            if git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep $((i * 3))
+          done
+          echo "No se pudo guardar tras 5 intentos" >&2
+          exit 1
+
+      # Los commits hechos con GITHUB_TOKEN no disparan otros workflows: se publica la web explícitamente.
+      - name: Publicar la web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref "$GITHUB_REF_NAME"

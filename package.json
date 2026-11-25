@@ -1,0 +1,15 @@
+{
+  "name": "flattrack",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Control de la búsqueda de piso: web estática en GitHub Pages + lectura de anuncios con GitHub Actions.",
+  "scripts": {
+    "extract": "node scraper/extract.js",
+    "apply": "node scraper/apply.js",
+    "serve": "npx --yes http-server . -p 8080 -c-1"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,6 @@
+node_modules/
+results.json
+_site/
+.DS_Store
+# copia auxiliar de los workflows (ya están en .github/workflows)
+github-workflows/
