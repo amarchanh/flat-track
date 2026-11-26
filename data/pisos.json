@@ -169,7 +169,7 @@
    "Solo para estudiantes o jóvenes profesionales de 18 a 33 años.",
    "Agencia de gestión de alquiler: preguntar honorarios."
   ],
-  "estado": "pendiente",
+  "estado": "descartado",
   "mensaje": "",
   "visita": "",
   "comentarios": "",
@@ -249,7 +249,7 @@
   "avisos": [
    "Dúplex: salón y cocina a pie de calle; dormitorio y baño en planta baja."
   ],
-  "estado": "pendiente",
+  "estado": "favorito",
   "mensaje": "",
   "visita": "",
   "comentarios": "",
@@ -452,7 +452,7 @@
    "Discrepancia: la ficha sitúa el piso en C/ Pedro Unanue (Arganzuela) pero la descripción habla de Paseo de la Habana (Chamartín, junto al Bernabéu).",
    "Fianza: la ficha dice 2 meses y la descripción «solo un mes»."
   ],
-  "estado": "pendiente",
+  "estado": "descartado",
   "mensaje": "",
   "visita": "",
   "comentarios": "",
