@@ -208,7 +208,7 @@ const FT = (() => {
   };
   const discard = (rid) => mutateQueue((q) => C.dequeueFrom(q, rid), 'FlatTrack: anuncio descartado');
   const enqueueManual = (item) => mutateQueue((q) => C.enqueueInto(q, item, []), 'FlatTrack: alta manual');
-  return { ...C, load, loadQueue, update, remove, replaceAll, saveReviewed, discard, enqueueManual, uploadLocal, pending: Local.pending };
+  return { ...C, load, loadQueue, update, remove, replaceAll, saveReviewed, discard, enqueueManual, uploadLocal, mutatePisos, pending: Local.pending };
 })();
 
 // ---------- Geocodificación desde el navegador (Nominatim / OpenStreetMap) ----------

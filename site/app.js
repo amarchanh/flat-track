@@ -321,7 +321,7 @@ $('#btnGeocode').onclick = async () => {
     await Geo.geocodeOne(p);
     if (p.lat == null) Object.assign(p, before); else n++;
   }
-  await apply(GH.mutate('data/pisos.json', [], (cur) => cur.map((c) => { const u = list.find((x) => x.id === c.id); return u ? { ...c, lat: u.lat, lng: u.lng, geoSource: u.geoSource, geoName: u.geoName } : c; }), 'FlatTrack: recalcular ubicaciones'));
+  await apply(FT.mutatePisos((cur) => cur.map((c) => { const u = list.find((x) => x.id === c.id); return u ? { ...c, lat: u.lat, lng: u.lng, geoSource: u.geoSource, geoName: u.geoName } : c; }), 'FlatTrack: recalcular ubicaciones'));
   showStatus(`Ubicaciones recalculadas (${n}).`);
 };
 $('#btnManual').onclick = async () => {
