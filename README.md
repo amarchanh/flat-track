@@ -13,19 +13,19 @@ Web (GitHub Pages) ──► API de GitHub ──► workflow «Leer anuncios» 
 
 ## Despliegue (una sola vez)
 
-1. **Crea un repositorio público** en GitHub, por ejemplo `flattrack`, vacío (sin README).
+1. **Crea un repositorio público** en GitHub, por ejemplo `flat-track`, vacío (sin README).
 2. **Sube esta carpeta** (desde la carpeta `v2`):
    ```bash
    git init -b main
    git add .
    git commit -m "FlatTrack 2.0"
-   git remote add origin https://github.com/TU-USUARIO/flattrack.git
+   git remote add origin https://github.com/TU-USUARIO/flat-track.git
    git push -u origin main
    ```
 3. En el repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. **Actions → Publicar web → Run workflow** (o haz cualquier push). Al terminar, la web queda en `https://TU-USUARIO.github.io/flattrack/`.
+4. **Actions → Publicar web → Run workflow** (o haz cualquier push). Al terminar, la web queda en `https://TU-USUARIO.github.io/flat-track/`.
 5. **Crea un token fine-grained** en <https://github.com/settings/personal-access-tokens/new>:
-   - *Repository access*: **Only select repositories** → `flattrack`.
+   - *Repository access*: **Only select repositories** → `flat-track`.
    - *Permissions*: **Contents: Read and write** y **Actions: Read and write**.
    - Ponle una caducidad (por ejemplo, 90 días).
 6. Abre la web, pulsa **⚙**, pega el token y **Probar y guardar**.
