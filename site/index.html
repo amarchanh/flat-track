@@ -18,7 +18,8 @@
     <button class="ro-badge" id="roBadge" hidden>Guardado en este navegador</button>
     <button id="btnAdd" class="primary write">＋ Añadir pisos</button>
     <button id="btnRefreshAll" class="write" title="Vuelve a leer todos los anuncios con GitHub Actions">↻ Actualizar todos</button>
-    <button id="btnSettings" title="Conexión con GitHub">⚙</button>
+    <button id="btnSettings" title="Configurar el acceso">⚙</button>
+    <button id="btnLogout" title="Cerrar sesión">Salir</button>
     <div class="menu">
       <button id="btnMore">⋯</button>
       <div class="menu-list" id="moreMenu" hidden>
@@ -104,27 +105,42 @@
 <script src="lib/leaflet/leaflet.js"></script>
 <script src="tiles.js"></script>
 <div class="modal-bg" id="modalBg" hidden><div class="modal" id="modal"></div></div>
+<div class="login-bg" id="loginBg" hidden>
+  <form class="login" id="loginForm" autocomplete="on">
+    <div class="brand">🏠 Flat<span>Track</span></div>
+    <p class="muted" id="loginIntro">Inicia sesión para ver y editar tus pisos.</p>
+    <label class="rv-f"><span>Usuario</span><input id="loginUser" name="username" autocomplete="username" required></label>
+    <label class="rv-f"><span>Contraseña</span><input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
+    <div class="cfg-msg" id="loginMsg"></div>
+    <button class="primary" id="loginGo" type="submit">Entrar</button>
+    <button type="button" class="linklike" id="loginSetup">Configurar el acceso (primera vez)</button>
+  </form>
+</div>
+
 <div class="modal-bg" id="settingsBg" hidden>
   <div class="modal settings">
-    <h2>Conexión con GitHub</h2>
-    <p class="muted"><b>El token es opcional.</b> Sin él puedes editar igual: los cambios se guardan en este navegador y los anuncios nuevos se piden abriendo una issue en GitHub (un clic en «Create»). Con un <b>token fine-grained</b> limitado a este repositorio y permisos <b>Contents: Read and write</b> y <b>Actions: Read and write</b>, los cambios se guardan en el repositorio (visibles desde cualquier dispositivo) y la lectura se lanza sin pasar por GitHub. El token se guarda solo en este navegador.</p>
+    <h2>Configurar el acceso</h2>
+    <p class="muted">Se hace <b>una sola vez</b>. Pega un <b>token fine-grained</b> limitado a este repositorio con permisos <b>Contents: Read and write</b> y <b>Actions: Read and write</b>, y elige usuario y contraseña. El token se guarda <b>cifrado</b> con esa contraseña en <code>data/auth.json</code>; después basta con iniciar sesión en cualquier navegador.</p>
     <div class="rv-grid">
-      <label class="rv-f" style="grid-column:span 2"><span>Usuario u organización</span><input id="cfgOwner" placeholder="tu-usuario"></label>
+      <label class="rv-f" style="grid-column:span 2"><span>Usuario de GitHub</span><input id="cfgOwner" placeholder="amarchanh"></label>
       <label class="rv-f" style="grid-column:span 2"><span>Repositorio</span><input id="cfgRepo" placeholder="flat-track"></label>
       <label class="rv-f" style="grid-column:span 2"><span>Rama</span><input id="cfgBranch" placeholder="main"></label>
-      <label class="rv-f" style="grid-column:span 6"><span>Token</span><input id="cfgToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+      <label class="rv-f" style="grid-column:span 6"><span>Token de GitHub</span><input id="cfgToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+      <label class="rv-f" style="grid-column:span 2"><span>Usuario de FlatTrack</span><input id="cfgUser" autocomplete="off"></label>
+      <label class="rv-f" style="grid-column:span 2"><span>Contraseña</span><input id="cfgPass" type="password" autocomplete="new-password"></label>
+      <label class="rv-f" style="grid-column:span 2"><span>Repite la contraseña</span><input id="cfgPass2" type="password" autocomplete="new-password"></label>
     </div>
     <div class="cfg-msg" id="cfgMsg"></div>
     <div class="rv-actions">
-      <button id="cfgForget" type="button">Olvidar token</button>
       <span class="rv-hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crear token ↗</a></span>
       <button id="cfgClose" type="button">Cerrar</button>
-      <button id="cfgSave" class="primary" type="button">Probar y guardar</button>
+      <button id="cfgSave" class="primary" type="button">Crear acceso</button>
     </div>
   </div>
 </div>
 <script src="core.js"></script>
 <script src="store.js"></script>
+<script src="auth.js"></script>
 <script src="review.js"></script>
 <script src="app.js"></script>
 </body>

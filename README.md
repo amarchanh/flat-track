@@ -30,11 +30,14 @@ Web (GitHub Pages) ──► API de GitHub ──► workflow «Leer anuncios» 
    - Ponle una caducidad (por ejemplo, 90 días).
 6. Abre la web, pulsa **⚙**, pega el token y **Probar y guardar**.
 
-**El token es opcional.** Sin él (o si el token solo puede leer) la web funciona igual:
+### Acceso con usuario y contraseña
 
-- Los cambios (estado, mensaje, visita, comentarios, datos corregidos, pisos revisados) se guardan **en ese navegador**. La etiqueta de arriba indica cuántos cambios hay solo ahí; exporta un JSON (⋯) si quieres copia.
-- «＋ Añadir pisos» y «↻» abren GitHub con una **issue ya escrita** («Leer anuncios» / «Actualizar anuncios»): pulsa **Create** y el workflow lee los anuncios, los deja para revisar y cierra la issue. Solo se procesan las issues que abres tú (el dueño del repo).
-- Cuando añadas un token con permiso de escritura, la etiqueta pasa a **«↑ Subir N cambio(s) a GitHub»** y con un clic se guardan en el repositorio.
+La web pide iniciar sesión. La primera vez, en la pantalla de acceso pulsa **«Configurar el acceso (primera vez)»**, pega el token y elige usuario y contraseña. El token se guarda **cifrado** (AES-GCM, clave PBKDF2 de 600 000 iteraciones derivada de usuario + contraseña) en `data/auth.json`. A partir de ahí, en cualquier navegador basta con usuario y contraseña: los cambios se guardan en el repositorio y se ven desde todos.
+
+- **Salir** cierra la sesión en ese navegador.
+- Para cambiar la contraseña, o si el token caduca: ⚙ → pega el token (nuevo o el mismo) y la contraseña nueva → **Crear acceso**.
+- `data/auth.json` es público: la seguridad depende de la contraseña. Con una contraseña corta o común, alguien podría adivinarla y obtener un token con permiso de escritura sobre este repositorio. Usa una larga y, si el token se filtra, revócalo en GitHub.
+- Si alguna vez se edita sin sesión con permisos, los cambios quedan en el navegador y se suben solos al iniciar sesión.
 
 ## Uso
 

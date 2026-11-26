@@ -395,41 +395,83 @@ function showReview() {
   });
 }
 
-// ---------- Conexión con GitHub ----------
+// ---------- Acceso: inicio de sesión y configuración ----------
+const lock = (on, intro) => {
+  document.body.classList.toggle('locked', on);
+  $('#loginBg').hidden = !on;
+  if (intro) $('#loginIntro').textContent = intro;
+  if (on) setTimeout(() => $('#loginUser').focus(), 50);
+};
+
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = $('#loginMsg'), btn = $('#loginGo');
+  msg.className = 'cfg-msg'; msg.textContent = 'Comprobando…'; btn.disabled = true;
+  try {
+    const blob = await Auth.load();
+    if (!blob) throw new Error('Aún no hay acceso configurado. Pulsa «Configurar el acceso (primera vez)».');
+    const secret = await Auth.open(blob, $('#loginUser').value, $('#loginPass').value);
+    GH.save({ token: secret.token, ...(secret.owner ? { owner: secret.owner, repo: secret.repo, branch: secret.branch || 'main' } : {}) });
+    const w = await GH.verify();
+    if (!w.contents) { GH.forget(); throw new Error(`El token guardado ya no puede escribir (¿caducado o sin permisos?). Vuelve a configurar el acceso con un token nuevo. ${PERM_HELP}`); }
+    $('#loginPass').value = ''; msg.textContent = '';
+    await afterLogin();
+  } catch (err) { msg.className = 'cfg-msg err'; msg.textContent = '✖ ' + (err.status === 401 ? 'El token guardado ha caducado: vuelve a configurar el acceso.' : err.message); }
+  btn.disabled = false;
+};
+$('#loginSetup').onclick = () => openSettings();
+$('#btnLogout').onclick = () => { if (confirm('¿Cerrar sesión en este navegador?')) { GH.forget(); clearInterval(watching); lock(true, 'Sesión cerrada. Inicia sesión para continuar.'); } };
+
 function openSettings() {
   const c = GH.cfg;
-  $('#cfgOwner').value = c.owner || ''; $('#cfgRepo').value = c.repo || ''; $('#cfgBranch').value = c.branch || 'main'; $('#cfgToken').value = c.token || '';
+  $('#cfgOwner').value = c.owner || ''; $('#cfgRepo').value = c.repo || ''; $('#cfgBranch').value = c.branch || 'main';
+  $('#cfgToken').value = c.token || ''; $('#cfgUser').value = ''; $('#cfgPass').value = ''; $('#cfgPass2').value = '';
   $('#cfgMsg').textContent = ''; $('#cfgMsg').className = 'cfg-msg';
   $('#settingsBg').hidden = false;
 }
 $('#btnSettings').onclick = openSettings;
 $('#cfgClose').onclick = () => { $('#settingsBg').hidden = true; };
-$('#cfgForget').onclick = () => { GH.forget(); $('#cfgToken').value = ''; applyMode(); reloadAll(); $('#cfgMsg').textContent = 'Token borrado de este navegador. Los cambios se seguirán guardando aquí.'; };
 $('#cfgSave').onclick = async () => {
-  const msg = $('#cfgMsg');
-  GH.save({ owner: $('#cfgOwner').value.trim(), repo: $('#cfgRepo').value.trim(), branch: $('#cfgBranch').value.trim() || 'main', token: $('#cfgToken').value.trim() });
-  msg.className = 'cfg-msg'; msg.textContent = 'Comprobando…';
+  const msg = $('#cfgMsg'), btn = $('#cfgSave');
+  const user = $('#cfgUser').value.trim(), pass = $('#cfgPass').value, token = $('#cfgToken').value.trim();
+  const fail = (t) => { msg.className = 'cfg-msg err'; msg.textContent = '✖ ' + t; btn.disabled = false; };
+  if (!token) return fail('Pega el token de GitHub.');
+  if (!user || !pass) return fail('Elige usuario y contraseña.');
+  if (pass !== $('#cfgPass2').value) return fail('Las contraseñas no coinciden.');
+  btn.disabled = true; msg.className = 'cfg-msg'; msg.textContent = 'Comprobando el token…';
+  GH.save({ owner: $('#cfgOwner').value.trim(), repo: $('#cfgRepo').value.trim(), branch: $('#cfgBranch').value.trim() || 'main', token });
   try {
-    if (!GH.hasToken()) {
-      msg.className = 'cfg-msg ok'; msg.textContent = '✔ Guardado. Sin token, los cambios se guardan en este navegador.';
-      await GH.verify(); applyMode(); await reloadAll(); return;
-    }
-    const r = await GH.check();
+    await GH.check();
     const w = await GH.verify();
-    applyMode();
     if (!w.contents || !w.actions) {
       const faltan = [!w.contents && 'Contents', !w.actions && 'Actions'].filter(Boolean).join(' y ');
-      msg.className = 'cfg-msg err';
-      msg.textContent = `Conectado a ${r.full_name}, pero el token no puede escribir en ${faltan}: ${w.contents ? 'los anuncios nuevos se pedirán con una issue' : 'los cambios se guardarán en este navegador'}. ${PERM_HELP}`;
-      await reloadAll(); return;
+      GH.forget();
+      return fail(`El token no puede escribir en ${faltan}. ${PERM_HELP}`);
     }
-    const n = FT.pending();
-    if (n && confirm(`Tienes ${n} cambio(s) guardados en este navegador. ¿Subirlos ahora al repositorio?`)) await FT.uploadLocal();
-    msg.className = 'cfg-msg ok'; msg.textContent = `✔ Conectado a ${r.full_name}: los cambios se guardan en el repositorio.`;
-    applyMode(); await reloadAll();
-    setTimeout(() => { $('#settingsBg').hidden = true; }, 900);
-  } catch (e) { msg.className = 'cfg-msg err'; msg.textContent = '✖ ' + e.message; }
+    msg.textContent = 'Cifrando y guardando el acceso…';
+    const c = GH.cfg;
+    await Auth.publish(await Auth.seal(token, user, pass, { owner: c.owner, repo: c.repo, branch: c.branch }));
+    const weak = pass.length < 12 || /^(\d+|[a-z]+)\W?$/i.test(pass);
+    msg.className = 'cfg-msg ok';
+    msg.textContent = `✔ Acceso creado. Ya puedes iniciar sesión con «${user}» en cualquier navegador (la web se republica en ~1 minuto).` +
+      (weak ? ' ⚠ La contraseña es débil: como data/auth.json es público, alguien podría adivinarla y obtener el token. Usa una más larga si puedes.' : '');
+    btn.disabled = false;
+    await afterLogin();
+  } catch (e) { if (!GH.canWrite()) GH.forget(); fail(explain(e)); }
 };
+
+// Tras iniciar sesión: sube lo que hubiera guardado en este navegador y carga los datos.
+async function afterLogin() {
+  lock(false);
+  applyMode();
+  if (FT.pending()) {
+    showStatus('Subiendo al repositorio los cambios guardados antes en este navegador…', { busy: true });
+    try { const n = await FT.uploadLocal(); showStatus(`✔ ${n} cambio(s) de este navegador subidos al repositorio.`); } catch (e) { showStatus('✖ No se pudieron subir los cambios locales. ' + explain(e), { error: true }); }
+  } else showStatus('');
+  applyMode();
+  await reloadAll();
+  try { const run = (await GH.runs()).find((r) => r.status !== 'completed'); if (run) watchRuns(new Date(run.created_at).getTime(), 'review'); } catch (e) {}
+}
 function applyMode() {
   const local = !GH.canWrite();
   const n = FT.pending();
@@ -452,7 +494,7 @@ async function reloadAll() {
   } catch (e) { showStatus('✖ No se pudieron cargar los datos: ' + e.message + (e.status === 401 ? ' (revisa el token en ⚙)' : '')); }
 }
 // Si hay cambios hechos desde otro dispositivo, se recogen al volver a la pestaña.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#modalBg').hidden && $('#settingsBg').hidden) reloadAll(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#modalBg').hidden && $('#settingsBg').hidden && $('#loginBg').hidden) reloadAll(); });
 
 $('#roBadge').onclick = async () => {
   if (!GH.canWrite() || !FT.pending()) return;
@@ -461,13 +503,12 @@ $('#roBadge').onclick = async () => {
 };
 
 (async () => {
-  // Permisos reales del token (sin crear commits). Sin permiso de escritura, todo se guarda en el navegador.
+  // Con sesión iniciada (token descifrado guardado en este navegador) se entra directamente.
   if (GH.hasToken()) {
     const w = await GH.verify();
-    if (!w.contents) showStatus(`Tu token solo puede leer, así que los cambios se guardan en este navegador. ${PERM_HELP}`);
+    if (w.contents) return afterLogin();
+    GH.forget();
+    return lock(true, 'Tu sesión ha caducado o el token ya no tiene permisos. Inicia sesión de nuevo.');
   }
-  applyMode();
-  await reloadAll();
-  // Si hay una lectura en marcha (p. ej. lanzada desde otro dispositivo), se sigue.
-  try { const run = (await GH.runs()).find((r) => r.status !== 'completed'); if (run) watchRuns(new Date(run.created_at).getTime(), 'review', GH.canDispatch() ? 8000 : 20000); } catch (e) {}
+  lock(true);
 })();
