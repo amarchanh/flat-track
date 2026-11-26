@@ -160,9 +160,9 @@ function cardFor(p, tpl) {
   for (const [k, label] of FIELDS) {
     const dt = document.createElement('dt'); dt.textContent = label;
     const dd = document.createElement('dd');
-    dd.contentEditable = GH.canWrite() ? 'plaintext-only' : 'false';
+    dd.contentEditable = 'plaintext-only';
     dd.textContent = k === 'deposit' ? depositText(p) : (p[k] || '');
-    dd.title = GH.canWrite() ? 'Haz clic para editar' : '';
+    dd.title = 'Haz clic para editar';
     if ((p.manual || []).includes(k)) dd.classList.add('manual');
     dd.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dd.blur(); } });
     dd.addEventListener('blur', () => {
@@ -225,10 +225,17 @@ document.addEventListener('click', (e) => {
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender) render(); }, 0));
 
 // ---------- Acciones ----------
-function showStatus(t, { busy = false, html = false } = {}) {
+const PERM_HELP = 'Edita el token en github.com/settings/personal-access-tokens → Repository permissions → Contents y Actions: «Read and write».';
+function explain(e) {
+  if (e && e.status === 403) return `GitHub ha rechazado el cambio: el token no tiene permiso de escritura. ${PERM_HELP}`;
+  if (e && e.status === 401) return 'El token no es válido o ha caducado. Vuelve a pegarlo en ⚙.';
+  return (e && e.message) || String(e);
+}
+function showStatus(t, { busy = false, html = false, error = false } = {}) {
   const s = $('#status');
   s.hidden = !t;
   s.classList.toggle('busy', busy);
+  s.classList.toggle('err', error || /^✖/.test(t || ''));
   if (html) s.innerHTML = t; else s.textContent = t || '';
 }
 // Aplica el resultado de una escritura en el repo (lista nueva de pisos) y repinta.
@@ -236,25 +243,39 @@ async function apply(promise) {
   try {
     const r = await promise;
     if (Array.isArray(r)) { pisos = r; render(); }
+    applyMode();
     return r;
-  } catch (e) { showStatus('✖ ' + e.message); }
+  } catch (e) {
+    showStatus('✖ No se ha guardado. ' + explain(e), { error: true });
+    pendingRender = false;
+    render(); // la tarjeta vuelve a mostrar lo que hay realmente guardado
+  }
 }
 
 // Lanza el workflow «Leer anuncios» y sigue su progreso hasta que termina.
 let watching = null;
 async function runExtraction(urls, mode = 'review') {
-  if (!GH.canWrite()) return openSettings();
+  if (!GH.canDispatch()) {
+    // Sin token con permiso: se abre una issue ya rellenada; al enviarla, el workflow lee los anuncios y la cierra.
+    if (!GH.hasRepo()) return openSettings();
+    const title = mode === 'refresh' ? 'Actualizar anuncios' : 'Leer anuncios';
+    window.open(GH.issueUrl(title, urls.join('\n')), '_blank', 'noopener');
+    showStatus('Se ha abierto GitHub con la petición ya escrita: pulsa «Create» (o «Submit new issue»). GitHub Actions leerá los anuncios en 1-2 minutos y aparecerán aquí para revisarlos.', { busy: true });
+    watchRuns(Date.now(), mode, 20000);
+    return;
+  }
   try {
     const started = Date.now();
     await GH.dispatch(urls.join('\n'), mode);
     const n = urls[0] === '*' ? 'todos los' : urls.length;
     showStatus(`GitHub Actions está leyendo ${n} anuncio(s)${mode === 'refresh' ? ' para actualizarlos' : ''}… suele tardar 1-2 minutos.`, { busy: true });
     watchRuns(started, mode);
-  } catch (e) { showStatus('✖ No se pudo lanzar el workflow: ' + e.message); }
+  } catch (e) { showStatus('✖ No se pudo lanzar el workflow. ' + explain(e), { error: true }); }
 }
-function watchRuns(since, mode) {
+function watchRuns(since, mode, every = 8000) {
   clearInterval(watching);
   let tries = 0;
+  const maxTries = Math.round(16 * 60000 / every);
   watching = setInterval(async () => {
     tries++;
     try {
@@ -271,8 +292,8 @@ function watchRuns(since, mode) {
         }
       }
     } catch (e) { /* reintenta en la siguiente vuelta */ }
-    if (tries > 120) { clearInterval(watching); showStatus('El workflow sigue en marcha; recarga la página más tarde.'); }
-  }, 8000);
+    if (tries > maxTries) { clearInterval(watching); showStatus('No he visto terminar la lectura. Si enviaste la petición, recarga la página en un rato.'); }
+  }, every);
 }
 
 $('#btnAdd').onclick = () => { const b = $('#addBox'); b.hidden = !b.hidden; if (!b.hidden) $('#addUrls').focus(); };
@@ -348,7 +369,7 @@ let revQueue = [];
 let revOpen = null;
 function showReview() {
   const bg = $('#modalBg');
-  if (!GH.canWrite() || !revQueue.length) { bg.hidden = true; revOpen = null; return; }
+  if (!revQueue.length) { bg.hidden = true; revOpen = null; return; }
   const cur = revQueue.find((x) => x._rid === revOpen);
   if (cur) { const pos = $('#modal .rv-pos'); if (pos) pos.textContent = `${revQueue.indexOf(cur) + 1} de ${revQueue.length}`; return; }
   const item = revQueue[0];
@@ -364,12 +385,12 @@ function showReview() {
         pisos = r.pisos; revQueue = r.queue || revQueue.filter((x) => x._rid !== item._rid);
         revOpen = null; firstFit = false;
         render(); showReview();
-        showStatus(`Guardado: ${out.title || out.url}`);
-      } catch (e) { btn.disabled = false; btn.textContent = 'Guardar'; showStatus('✖ ' + e.message); }
+        showStatus(`Guardado${GH.canWrite() ? '' : ' en este navegador'}: ${out.title || out.url}`);
+      } catch (e) { btn.disabled = false; btn.textContent = 'Guardar'; showStatus('✖ No se ha guardado. ' + explain(e), { error: true }); }
     },
     onDiscard: async () => {
-      try { revQueue = await FT.discard(item._rid); } catch (e) { showStatus('✖ ' + e.message); return; }
-      revOpen = null; showReview();
+      try { revQueue = await FT.discard(item._rid); } catch (e) { showStatus('✖ ' + explain(e), { error: true }); return; }
+      revOpen = null; showReview(); applyMode();
     },
   });
 }
@@ -383,24 +404,40 @@ function openSettings() {
 }
 $('#btnSettings').onclick = openSettings;
 $('#cfgClose').onclick = () => { $('#settingsBg').hidden = true; };
-$('#cfgForget').onclick = () => { GH.forget(); $('#cfgToken').value = ''; applyMode(); reloadAll(); $('#cfgMsg').textContent = 'Token borrado de este navegador.'; };
+$('#cfgForget').onclick = () => { GH.forget(); $('#cfgToken').value = ''; applyMode(); reloadAll(); $('#cfgMsg').textContent = 'Token borrado de este navegador. Los cambios se seguirán guardando aquí.'; };
 $('#cfgSave').onclick = async () => {
   const msg = $('#cfgMsg');
   GH.save({ owner: $('#cfgOwner').value.trim(), repo: $('#cfgRepo').value.trim(), branch: $('#cfgBranch').value.trim() || 'main', token: $('#cfgToken').value.trim() });
   msg.className = 'cfg-msg'; msg.textContent = 'Comprobando…';
   try {
+    if (!GH.hasToken()) {
+      msg.className = 'cfg-msg ok'; msg.textContent = '✔ Guardado. Sin token, los cambios se guardan en este navegador.';
+      await GH.verify(); applyMode(); await reloadAll(); return;
+    }
     const r = await GH.check();
-    if (r.permissions && !r.permissions.push) throw new Error('el token no tiene permiso de escritura en el repositorio');
-    msg.className = 'cfg-msg ok'; msg.textContent = `✔ Conectado a ${r.full_name}.`;
+    const w = await GH.verify();
+    applyMode();
+    if (!w.contents || !w.actions) {
+      const faltan = [!w.contents && 'Contents', !w.actions && 'Actions'].filter(Boolean).join(' y ');
+      msg.className = 'cfg-msg err';
+      msg.textContent = `Conectado a ${r.full_name}, pero el token no puede escribir en ${faltan}: ${w.contents ? 'los anuncios nuevos se pedirán con una issue' : 'los cambios se guardarán en este navegador'}. ${PERM_HELP}`;
+      await reloadAll(); return;
+    }
+    const n = FT.pending();
+    if (n && confirm(`Tienes ${n} cambio(s) guardados en este navegador. ¿Subirlos ahora al repositorio?`)) await FT.uploadLocal();
+    msg.className = 'cfg-msg ok'; msg.textContent = `✔ Conectado a ${r.full_name}: los cambios se guardan en el repositorio.`;
     applyMode(); await reloadAll();
-    setTimeout(() => { $('#settingsBg').hidden = true; }, 700);
+    setTimeout(() => { $('#settingsBg').hidden = true; }, 900);
   } catch (e) { msg.className = 'cfg-msg err'; msg.textContent = '✖ ' + e.message; }
 };
 function applyMode() {
-  const ro = !GH.canWrite();
-  document.body.classList.toggle('readonly', ro);
-  $('#roBadge').hidden = !ro;
-  document.querySelectorAll('.card dd').forEach((d) => { d.contentEditable = ro ? 'false' : 'plaintext-only'; });
+  const local = !GH.canWrite();
+  const n = FT.pending();
+  const badge = $('#roBadge');
+  badge.hidden = !local && !n;
+  badge.classList.toggle('sync', GH.canWrite() && n > 0);
+  badge.textContent = GH.canWrite() && n ? `↑ Subir ${n} cambio(s) a GitHub` : n ? `Guardado en este navegador · ${n} cambio(s)` : 'Guardado en este navegador';
+  badge.title = GH.canWrite() ? 'Sube al repositorio los cambios que hiciste sin token' : 'Sin token con permiso de escritura, los cambios se guardan en este navegador. Exporta un JSON (⋯) para tener copia, o añade un token en ⚙ para subirlos al repositorio.';
   const c = GH.cfg;
   $('#lnkActions').href = c.owner && c.repo ? `https://github.com/${c.owner}/${c.repo}/actions/workflows/extract.yml` : '#';
 }
@@ -408,7 +445,7 @@ function applyMode() {
 // ---------- Carga y sincronización ----------
 async function reloadAll() {
   try {
-    const [p, q] = await Promise.all([FT.load(), GH.canWrite() ? FT.loadQueue() : Promise.resolve([])]);
+    const [p, q] = await Promise.all([FT.load(), FT.loadQueue()]);
     pisos = p; revQueue = q;
     if (!revQueue.some((x) => x._rid === revOpen)) revOpen = null;
     render(); showReview();
@@ -417,9 +454,20 @@ async function reloadAll() {
 // Si hay cambios hechos desde otro dispositivo, se recogen al volver a la pestaña.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#modalBg').hidden && $('#settingsBg').hidden) reloadAll(); });
 
-applyMode();
-reloadAll().then(async () => {
+$('#roBadge').onclick = async () => {
+  if (!GH.canWrite() || !FT.pending()) return;
+  showStatus('Subiendo cambios al repositorio…', { busy: true });
+  try { const n = await FT.uploadLocal(); await reloadAll(); applyMode(); showStatus(`✔ ${n} cambio(s) subidos al repositorio.`); } catch (e) { showStatus('✖ No se pudieron subir. ' + explain(e), { error: true }); }
+};
+
+(async () => {
+  // Permisos reales del token (sin crear commits). Sin permiso de escritura, todo se guarda en el navegador.
+  if (GH.hasToken()) {
+    const w = await GH.verify();
+    if (!w.contents) showStatus(`Tu token solo puede leer, así que los cambios se guardan en este navegador. ${PERM_HELP}`);
+  }
+  applyMode();
+  await reloadAll();
   // Si hay una lectura en marcha (p. ej. lanzada desde otro dispositivo), se sigue.
-  if (!GH.canWrite()) return;
-  try { const run = (await GH.runs()).find((r) => r.status !== 'completed'); if (run) watchRuns(new Date(run.created_at).getTime(), 'review'); } catch (e) {}
-});
+  try { const run = (await GH.runs()).find((r) => r.status !== 'completed'); if (run) watchRuns(new Date(run.created_at).getTime(), 'review', GH.canDispatch() ? 8000 : 20000); } catch (e) {}
+})();

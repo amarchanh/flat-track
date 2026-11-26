@@ -30,7 +30,11 @@ Web (GitHub Pages) ──► API de GitHub ──► workflow «Leer anuncios» 
    - Ponle una caducidad (por ejemplo, 90 días).
 6. Abre la web, pulsa **⚙**, pega el token y **Probar y guardar**.
 
-Sin token la web funciona en **solo lectura** (útil para enseñarla a alguien).
+**El token es opcional.** Sin él (o si el token solo puede leer) la web funciona igual:
+
+- Los cambios (estado, mensaje, visita, comentarios, datos corregidos, pisos revisados) se guardan **en ese navegador**. La etiqueta de arriba indica cuántos cambios hay solo ahí; exporta un JSON (⋯) si quieres copia.
+- «＋ Añadir pisos» y «↻» abren GitHub con una **issue ya escrita** («Leer anuncios» / «Actualizar anuncios»): pulsa **Create** y el workflow lee los anuncios, los deja para revisar y cierra la issue. Solo se procesan las issues que abres tú (el dueño del repo).
+- Cuando añadas un token con permiso de escritura, la etiqueta pasa a **«↑ Subir N cambio(s) a GitHub»** y con un clic se guardan en el repositorio.
 
 ## Uso
 

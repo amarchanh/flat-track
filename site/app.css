@@ -111,7 +111,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   .cards { overflow: visible; }
 }
 
-.ro-badge { font-size: 12px; font-weight: 600; color: #8a5a00; background: #fff7e0; border-radius: 99px; padding: 4px 10px; }
+.ro-badge { font-size: 12px; font-weight: 600; color: #475569; background: #f1f5f9; border: 0; border-radius: 99px; padding: 5px 11px; cursor: default; }
+.ro-badge.sync { color: #fff; background: #0f766e; cursor: pointer; }
 body.readonly .write { display: none !important; }
 body.readonly .card .user, body.readonly .card .b-refresh, body.readonly .card .b-del { display: none; }
 body.readonly .card .estado { pointer-events: none; }
@@ -124,3 +125,5 @@ body.readonly .card .estado { pointer-events: none; }
 .status.busy::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 a.as-button { text-decoration: none; color: inherit; display: block; }
+
+.status.err { background: #fee2e2; color: #991b1b; font-weight: 600; }

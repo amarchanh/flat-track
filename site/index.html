@@ -15,7 +15,7 @@
   <div class="brand">🏠 Flat<span>Track</span></div>
   <div class="stats" id="stats"></div>
   <div class="actions">
-    <span class="ro-badge" id="roBadge" hidden title="Sin token de GitHub: puedes ver los pisos pero no modificarlos">Solo lectura</span>
+    <button class="ro-badge" id="roBadge" hidden>Guardado en este navegador</button>
     <button id="btnAdd" class="primary write">＋ Añadir pisos</button>
     <button id="btnRefreshAll" class="write" title="Vuelve a leer todos los anuncios con GitHub Actions">↻ Actualizar todos</button>
     <button id="btnSettings" title="Conexión con GitHub">⚙</button>
@@ -36,7 +36,7 @@
 <section class="addbox" id="addBox" hidden>
   <textarea id="addUrls" rows="3" placeholder="Pega uno o varios enlaces de anuncios (uno por línea): idealista, Fotocasa, Habitaclia, pisos.com, Milanuncios, Spotahome, HousingAnywhere, Uniplaces, Badi, Altamira…"></textarea>
   <div class="addbox-foot">
-    <span class="hint">GitHub Actions abre cada anuncio con un navegador sin interfaz y extrae los datos (1-2 minutos). Después revisas cada uno aquí antes de guardarlo. Si una web lo bloquea (idealista suele hacerlo), la revisión se abre para que completes los datos a mano.</span>
+    <span class="hint">Sin token se abrirá GitHub con la petición ya escrita: solo tienes que pulsar «Create». GitHub Actions abre cada anuncio con un navegador sin interfaz y extrae los datos (1-2 minutos). Después revisas cada uno aquí antes de guardarlo. Si una web lo bloquea (idealista suele hacerlo), la revisión se abre para que completes los datos a mano.</span>
     <button id="btnAddGo" class="primary">Añadir</button>
   </div>
 </section>
@@ -107,7 +107,7 @@
 <div class="modal-bg" id="settingsBg" hidden>
   <div class="modal settings">
     <h2>Conexión con GitHub</h2>
-    <p class="muted">Para añadir y editar pisos, la web guarda los datos en <code>data/</code> de tu repositorio y lanza el workflow «Leer anuncios». Necesita un <b>token fine-grained</b> limitado a este repositorio con permisos <b>Contents: Read and write</b> y <b>Actions: Read and write</b>. Se guarda solo en este navegador.</p>
+    <p class="muted"><b>El token es opcional.</b> Sin él puedes editar igual: los cambios se guardan en este navegador y los anuncios nuevos se piden abriendo una issue en GitHub (un clic en «Create»). Con un <b>token fine-grained</b> limitado a este repositorio y permisos <b>Contents: Read and write</b> y <b>Actions: Read and write</b>, los cambios se guardan en el repositorio (visibles desde cualquier dispositivo) y la lectura se lanza sin pasar por GitHub. El token se guarda solo en este navegador.</p>
     <div class="rv-grid">
       <label class="rv-f" style="grid-column:span 2"><span>Usuario u organización</span><input id="cfgOwner" placeholder="tu-usuario"></label>
       <label class="rv-f" style="grid-column:span 2"><span>Repositorio</span><input id="cfgRepo" placeholder="flat-track"></label>
