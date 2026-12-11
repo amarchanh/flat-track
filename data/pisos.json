@@ -12,7 +12,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-07T20:48:58.977Z",
+  "extractedAt": "2026-12-11T00:14:37.060Z",
   "error": "",
   "order": 0,
   "cambios": [
@@ -21,11 +21,17 @@
     "antes": "Depósito: 3.100 €",
     "despues": "En función del caso, en el momento de la reserva también se puede realizar el pago total inicial que incluye: Fianza: 1 o 2 mensualidades (según la duración del contrato).",
     "fecha": "2026-11-30T20:17:17.593Z"
+   },
+   {
+    "campo": "price",
+    "antes": 1550,
+    "despues": 1490,
+    "fecha": "2026-12-11T00:14:37.060Z"
    }
   ],
   "title": "Estudio de alquiler temporal de 1 habitación y baño en Delicias",
   "type": "alquiler",
-  "price": 1550,
+  "price": 1490,
   "zona": "Delicias · Arganzuela",
   "address": "Delicias, 28045",
   "city": "",
@@ -60,7 +66,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-07T20:48:58.978Z",
+  "extractedAt": "2026-12-11T00:14:37.060Z",
   "error": "",
   "order": 1,
   "cambios": [],
@@ -100,7 +106,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-07T20:48:58.978Z",
+  "extractedAt": "2026-12-11T00:14:37.060Z",
   "error": "",
   "order": 2,
   "cambios": [
@@ -228,7 +234,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-07T20:48:58.978Z",
+  "extractedAt": "2026-12-11T00:14:37.061Z",
   "error": "",
   "order": 5,
   "cambios": [
@@ -237,16 +243,22 @@
     "antes": "Fianza de 2 meses",
     "despues": "Fianza de 1 mes",
     "fecha": "2026-12-04T06:48:43.051Z"
+   },
+   {
+    "campo": "price",
+    "antes": 1285,
+    "despues": 1195,
+    "fecha": "2026-12-11T00:14:37.061Z"
    }
   ],
   "title": "Alquiler de piso en Glorieta de la Puerta de Toledo",
   "type": "alquiler",
-  "price": 1285,
+  "price": 1195,
   "zona": "Acacias · Arganzuela",
   "address": "Glorieta de la Puerta de Toledo",
   "city": "Madrid",
-  "lat": 40.407056499999996,
-  "lng": -3.711284,
+  "lat": 40.405784,
+  "lng": -3.710867,
   "geoSource": "anuncio",
   "geoName": "",
   "m2": 55,
@@ -263,7 +275,6 @@
    "55 m² construidos",
    "1 habitación",
    "1 baño",
-   "Segunda mano/buen estado",
    "Armarios empotrados",
    "Amueblado y cocina equipada",
    "Calefacción individual: Gas natural",
