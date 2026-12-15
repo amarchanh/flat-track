@@ -12,7 +12,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-11T00:14:37.060Z",
+  "extractedAt": "2026-12-15T03:41:10.664Z",
   "error": "",
   "order": 0,
   "cambios": [
@@ -66,10 +66,17 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-11T00:14:37.060Z",
+  "extractedAt": "2026-12-15T03:41:10.665Z",
   "error": "",
   "order": 1,
-  "cambios": [],
+  "cambios": [
+   {
+    "campo": "deposit",
+    "antes": "Fianza: 1 mes de alquiler (1500 €)",
+    "despues": "Depósito: 1500 €",
+    "fecha": "2026-12-15T03:41:10.665Z"
+   }
+  ],
   "title": "Piso de 1 dormitorio en alquiler en Palos de Moguer",
   "type": "alquiler",
   "price": 1500,
@@ -85,7 +92,7 @@
   "baths": 1,
   "image": "https://photos.spotahome.com/fsobscalew_1600_900_verified_ur_15_50/ffe82ff3e445c52cf204e4e531a7ee4a0aff9bdcca931ce3f22e889c.webp",
   "available": "Disponible desde: 25 de diciembre de 2026",
-  "deposit": "Fianza: 1 mes de alquiler (1500 €)",
+  "deposit": "Depósito: 1500 €",
   "fees": "Pago reserva 2144 € = 1er mes + comisión Spotahome ≈ 644 € (según fechas)",
   "utilities": "Electricidad, agua, gas y wi-fi: Parcialmente incluidos",
   "advertiser": "Profesional · Spotahome",
@@ -106,7 +113,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-11T00:14:37.060Z",
+  "extractedAt": "2026-12-15T03:41:10.665Z",
   "error": "",
   "order": 2,
   "cambios": [
@@ -234,7 +241,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-11T00:14:37.061Z",
+  "extractedAt": "2026-12-15T03:41:10.665Z",
   "error": "",
   "order": 5,
   "cambios": [
