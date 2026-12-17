@@ -12,7 +12,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-15T03:41:10.664Z",
+  "extractedAt": "2026-12-17T14:25:44.017Z",
   "error": "",
   "order": 0,
   "cambios": [
@@ -66,7 +66,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-15T03:41:10.665Z",
+  "extractedAt": "2026-12-17T14:25:44.017Z",
   "error": "",
   "order": 1,
   "cambios": [
@@ -113,7 +113,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-15T03:41:10.665Z",
+  "extractedAt": "2026-12-17T14:25:44.017Z",
   "error": "",
   "order": 2,
   "cambios": [
@@ -242,7 +242,7 @@
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
   "extractedAt": "2026-12-15T03:41:10.665Z",
-  "error": "",
+  "error": "No se pudo leer el anuncio (HTTP 404). Rellena los datos a mano.",
   "order": 5,
   "cambios": [
    {
