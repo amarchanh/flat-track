@@ -12,7 +12,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.219Z",
+  "extractedAt": "2026-12-28T17:51:43.223Z",
   "error": "",
   "order": 0,
   "cambios": [
@@ -66,7 +66,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.219Z",
+  "extractedAt": "2026-12-28T17:51:43.223Z",
   "error": "",
   "order": 1,
   "cambios": [
@@ -81,6 +81,12 @@
     "antes": "Depósito: 1500 €",
     "despues": "Fianza: 1 mes de alquiler (1800 €)",
     "fecha": "2026-12-21T16:54:48.804Z"
+   },
+   {
+    "campo": "available",
+    "antes": "Disponible desde: 25 de diciembre de 2026",
+    "despues": "Disponible desde: 29 de diciembre de 2026",
+    "fecha": "2026-12-28T17:51:43.223Z"
    }
   ],
   "title": "Piso de 1 dormitorio en alquiler en Palos de Moguer",
@@ -97,7 +103,7 @@
   "rooms": 1,
   "baths": 1,
   "image": "https://photos.spotahome.com/fsobscalew_1600_900_verified_ur_15_50/ffe82ff3e445c52cf204e4e531a7ee4a0aff9bdcca931ce3f22e889c.webp",
-  "available": "Disponible desde: 25 de diciembre de 2026",
+  "available": "Disponible desde: 29 de diciembre de 2026",
   "deposit": "Fianza: 1 mes de alquiler (1800 €)",
   "fees": "Pago reserva 2450 € = 1er mes + comisión Spotahome ≈ 650 € (según fechas)",
   "utilities": "Electricidad, agua, gas y wi-fi: Parcialmente incluidos",
@@ -119,7 +125,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.220Z",
+  "extractedAt": "2026-12-28T17:51:43.223Z",
   "error": "",
   "order": 2,
   "cambios": [
@@ -167,7 +173,7 @@
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
   "extractedAt": "2026-11-24T16:00:00.000Z",
-  "error": "idealista.com ha bloqueado la lectura automática (HTTP 403, sistema antibots). Rellena los datos a mano.",
+  "error": "No se pudo leer el anuncio (HTTP 404). Rellena los datos a mano.",
   "order": 3,
   "cambios": [],
   "title": "Alquiler de piso en palanca, 31",
@@ -312,7 +318,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.220Z",
+  "extractedAt": "2026-12-28T17:51:43.223Z",
   "error": "",
   "order": 6,
   "cambios": [],
@@ -365,7 +371,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.220Z",
+  "extractedAt": "2026-12-28T17:51:43.223Z",
   "error": "",
   "order": 7,
   "cambios": [],
@@ -418,7 +424,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.220Z",
+  "extractedAt": "2026-12-28T17:51:43.223Z",
   "error": "",
   "order": 8,
   "cambios": [],
@@ -509,7 +515,7 @@
   "visita": "",
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
-  "extractedAt": "2026-12-24T14:53:20.220Z",
+  "extractedAt": "2026-12-28T17:51:43.224Z",
   "error": "",
   "order": 10,
   "cambios": [],
@@ -645,7 +651,7 @@
   "comentarios": "",
   "addedAt": "2026-11-24T16:00:00.000Z",
   "extractedAt": "2026-12-24T14:53:20.220Z",
-  "error": "",
+  "error": "No se pudo leer el anuncio (HTTP 404). Rellena los datos a mano.",
   "order": 13,
   "cambios": [
    {
